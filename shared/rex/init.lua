@@ -1,5 +1,6 @@
 local agent_fork = require("agent_fork")
 local paste_as_quote = require("paste_as_quote")
+require("new_named_tab")
 agent_fork.start_watcher()
 
 rex.bind("shift+cmd+f", agent_fork.split_key("right"))
@@ -19,3 +20,4 @@ rex.bind("ctrl+shift+f>t", "fork_agent", { to = "tab" })
 rex.bind("ctrl+shift+f>s", "fork_agent", { to = "session" })
 
 rex.bind("shift+cmd+[Quote]", paste_as_quote.key)
+rex.bind("cmd+t", "new_named_tab")
