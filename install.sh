@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wire tmux, zsh, git, vim and nvim on this machine to the files in this repo.
+# Wire tmux, zsh, git, vim, nvim and rex on this machine to the files in this repo.
 # Safe to re-run. Set DOTFILES_SKIP_SYSTEM=1 to skip package installs and chsh.
 set -euo pipefail
 
@@ -299,6 +299,29 @@ link_nvim() {
   report "$HOME/.config/nvim" "changed"
 }
 
+has_rex() {
+  command -v rex >/dev/null || [ -d "$HOME/Library/Application Support/com.superlogical.rex" ]
+}
+
+link_rex() {
+  local link="$HOME/.config/rex" target="$REPO/shared/rex"
+  if ! has_rex; then
+    report "$link" "skipped (rex not installed)"
+    return 0
+  fi
+  mkdir -p "$HOME/.config"
+  if [ -L "$link" ]; then
+    if [ "$(readlink "$link")" = "$target" ]; then
+      report "$link" "already in place"
+      return 0
+    fi
+  elif [ -e "$link" ]; then
+    mv "$link" "$link.backup.$TS"
+  fi
+  ln -sfn "$target" "$link"
+  report "$link" "changed, load it with: rex config reload"
+}
+
 # --- 5. tmux plugins ---
 
 # Clones TPM and the plugins that tmux.conf lists into ~/.tmux/plugins, like prefix I in tmux.
@@ -344,6 +367,7 @@ write_block "$HOME/.tmux.conf" '#' "source-file \"$REPO/shared/tmux/tmux.conf\""
 write_block "$HOME/.vimrc" '"' "source $REPO/shared/vim/vimrc"
 add_git_include
 link_nvim
+link_rex
 link_theme
 install_tmux_plugins
 

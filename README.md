@@ -1,10 +1,10 @@
 # dotfiles
 
-Config for zsh, tmux, git, vim and nvim. One repo for Macs, Debian Linux and Raspberry Pi.
+Config for zsh, tmux, git, vim, nvim and Rex. One repo for Macs, Debian Linux and Raspberry Pi.
 
 ## Layout
 
-- `shared/` works on every machine: `shared/zsh`, `shared/tmux`, `shared/git`, `shared/vim`, `shared/nvim`. `shared/lazyvim` is a LazyVim config to compare with, see its README.
+- `shared/` works on every machine: `shared/zsh`, `shared/tmux`, `shared/git`, `shared/vim`, `shared/nvim`, `shared/rex`. `shared/lazyvim` is a LazyVim config to compare with, see its README.
 - `macos/` and `linux/` hold only things that depend on the OS. Today that is `macos/zsh/zprofile` and `linux/zsh/zprofile`. `macos/.config` holds skhd, yabai and revdiff, applied with `macos/apply-configs.sh`.
 - Rule: a new setting goes to `shared/` unless it only makes sense on one OS.
 - `tests/tmux-menu/` holds the tests for the tmux menu.
@@ -29,6 +29,7 @@ On Linux, log out and in once after the run. `chsh` changes the login shell, and
 - adds a managed block to `~/.zshrc`, `~/.zprofile`, `~/.tmux.conf` and `~/.vimrc`. The block holds one include line that points at the file in this repo.
 - adds an `include.path` line to `~/.gitconfig`
 - links `~/.config/nvim` to `shared/nvim` when nvim 0.10 or newer is installed
+- links `~/.config/rex` to `shared/rex` when Rex is installed
 - makes a `.bak.<timestamp>` copy of every file it changes
 
 Machine-only lines go above the managed block. In `~/.gitconfig` they go below the `[include]` section: git reads top to bottom and the last value wins.
@@ -58,6 +59,21 @@ tmux source-file ~/.tmux.conf
 ```
 
 `prefix r` does the same, but it does not work in `tmux -CC` mode.
+
+A running Rex needs a reload by hand too:
+
+```
+rex config reload
+```
+
+## Rex shortcuts
+
+They work in panes with Claude Code or Codex.
+
+- `Cmd+Shift+F` forks the conversation into a split on the right.
+- `Ctrl+Shift+F`, then a key, forks it to another place: `h` `j` `k` `l` or an arrow for a split in that direction, `f` for the right, `t` for a new tab, `s` for a new Rex session.
+- Text that you copied in that pane in the last 10 seconds goes into the input of the fork as a quote.
+- `Cmd+Shift+'` pastes the clipboard into the input as a quote. It works only on macOS. In other panes it is a normal paste.
 
 ## tmux menu on SSH login
 

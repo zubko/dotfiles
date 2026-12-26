@@ -1,0 +1,21 @@
+local agent_fork = require("agent_fork")
+local paste_as_quote = require("paste_as_quote")
+agent_fork.start_watcher()
+
+rex.bind("shift+cmd+f", agent_fork.split_key("right"))
+
+local fork_keys = {
+  left = { "h", "left" },
+  down = { "j", "down" },
+  up = { "k", "up" },
+  right = { "l", "right", "f" },
+}
+for direction, keys in pairs(fork_keys) do
+  for _, key in ipairs(keys) do
+    rex.bind("ctrl+shift+f>" .. key, agent_fork.split_key(direction))
+  end
+end
+rex.bind("ctrl+shift+f>t", "fork_agent", { to = "tab" })
+rex.bind("ctrl+shift+f>s", "fork_agent", { to = "session" })
+
+rex.bind("shift+cmd+[Quote]", paste_as_quote.key)
