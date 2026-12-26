@@ -1,6 +1,7 @@
 local agent_fork = require("agent_fork")
 local paste_as_quote = require("paste_as_quote")
 require("new_named_tab")
+require("resume_rules")
 agent_fork.start_watcher()
 
 rex.bind("shift+cmd+f", agent_fork.split_key("right"))
