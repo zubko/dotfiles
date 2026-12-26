@@ -1,6 +1,6 @@
 local agent_fork = require("agent_fork")
 local paste_as_quote = require("paste_as_quote")
-require("new_named_tab")
+require("new_named")
 require("resume_rules")
 agent_fork.start_watcher()
 
@@ -22,3 +22,6 @@ rex.bind("ctrl+shift+f>s", "fork_agent", { to = "session" })
 
 rex.bind("shift+cmd+[Quote]", paste_as_quote.key)
 rex.bind("cmd+t", "new_named_tab")
+rex.bind("cmd+n", "new_named_session")
+rex.bind("shift+cmd+r", "client.tab.rename")
+rex.bind("alt+cmd+r", "session.rename")
