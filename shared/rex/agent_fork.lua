@@ -18,6 +18,7 @@ local function find_rex()
 end
 
 local rex_bin = find_rex()
+M.rex_bin = rex_bin
 
 local fork_args = {
   claude = function(command)
@@ -90,6 +91,8 @@ local function tab_name(session_id, window)
   local title = result and result.title and result.title:gsub("%c", ""):match("^%s*(.-)%s*$")
   return title and title ~= "" and cut_name(title) or nil
 end
+
+M.tab_name = tab_name
 
 local function split_number(name)
   local base, number = name:match("^(.*%S)%s+(%d+)$")

@@ -1,8 +1,10 @@
 local agent_fork = require("agent_fork")
 local paste_as_quote = require("paste_as_quote")
 require("new_named")
+local recent_tabs = require("recent_tabs")
 require("resume_rules")
 agent_fork.start_watcher()
+recent_tabs.start_watcher()
 
 rex.bind("shift+cmd+f", agent_fork.split_key("right"))
 
@@ -25,3 +27,7 @@ rex.bind("cmd+t", "new_named_tab")
 rex.bind("cmd+n", "new_named_session")
 rex.bind("shift+cmd+r", "client.tab.rename")
 rex.bind("alt+cmd+r", "session.rename")
+-- Rex runs the last binding whose action is available, and the client.list actions need an open list.
+rex.bind("cmd+p", "recent_tabs")
+rex.bind("cmd+p", "client.list.next")
+rex.bind("shift+cmd+p", "client.list.previous")

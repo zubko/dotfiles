@@ -1,3 +1,5 @@
+local select_tab = require("select_tab")
+
 local terminal = "com.superlogical.terminal"
 local shell = terminal .. ".shell"
 
@@ -15,13 +17,6 @@ local function ask_name(prompt)
   if reason ~= "cancelled" then error(prompt.title .. ": " .. tostring(detail or reason), 0) end
 end
 
-local function switch_to(ctx, session_id, window_id)
-  if ctx.origin ~= "key" and ctx.origin ~= "palette" then return end
-  -- The app does not switch to the new tab when it gets session.select right after the prompt closes.
-  rex.exec({ "/bin/sleep", "0.3" })
-  rex.client.queue("session.select", { session_id = session_id, window_id = window_id })
-end
-
 rex.action{
   name = "new_named_tab",
   title = "New Named Tab…",
@@ -36,7 +31,7 @@ rex.action{
       layout = rex.layout.block{ flavor = shell, options = { cwd = current_dir(ctx) } },
     }
     if not tab then error("New named tab: " .. tostring(err), 0) end
-    switch_to(ctx, ctx.session_id, tab.window_id)
+    select_tab(ctx, ctx.session_id, tab.window_id)
   end,
 }
 
@@ -54,6 +49,6 @@ rex.action{
       initial_windows = { { layout = rex.layout.block{ flavor = shell } } },
     })
     if not session then error("New named session: " .. tostring(err), 0) end
-    switch_to(ctx, session.session_id, session.initial_windows[1].window_id)
+    select_tab(ctx, session.session_id, session.initial_windows[1].window_id)
   end,
 }
