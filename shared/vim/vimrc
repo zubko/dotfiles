@@ -13,7 +13,7 @@ set number
 set relativenumber
 syntax on
 set scrolloff=8
-colorscheme desert
+colorscheme slate
 
 " Golang
 command! Gobuild :!go build
