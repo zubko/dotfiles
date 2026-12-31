@@ -1,13 +1,25 @@
 #!/bin/bash
-# Renders cheatsheet.html to cheatsheet.pdf next to it, checks that it is one A4 page,
+# Renders a cheat sheet HTML to a PDF next to it, checks that it is one A4 page,
 # and writes a PNG preview to .tmp/ in the repo.
+# Usage: render-cheatsheet.sh [dpi] [html]. The defaults are 110 dpi and the tmux sheet.
 set -euo pipefail
 
 dir=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$dir/../.." && pwd)
-html="$dir/cheatsheet.html"
-pdf="$dir/cheatsheet.pdf"
+dpi="${1:-110}"
+html="${2:-$dir/cheatsheet.html}"
+if ! [[ "$dpi" =~ ^[0-9]+$ ]]; then
+  echo "Usage: $(basename "$0") [dpi] [html]" >&2
+  exit 1
+fi
+if [ ! -f "$html" ]; then
+  echo "No such file: $html" >&2
+  exit 1
+fi
+html="$(cd "$(dirname "$html")" && pwd)/$(basename "$html")"
+pdf="${html%.html}.pdf"
 tmp="$repo/.tmp"
+name="$(basename "$(dirname "$html")")-$(basename "$html" .html)"
 
 chrome=""
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -24,10 +36,10 @@ if [ -z "$chrome" ]; then
 fi
 
 mkdir -p "$tmp"
-log="$tmp/cheatsheet-chrome.log"
+log="$tmp/$name-chrome.log"
 # The fonts come from Google Fonts. The time budget gives them time to load before the print.
 if ! "$chrome" --headless=new --disable-gpu --no-first-run --no-default-browser-check \
-  --user-data-dir="$tmp/cheatsheet-chrome" --no-pdf-header-footer --virtual-time-budget=15000 \
+  --user-data-dir="$tmp/$name-chrome" --no-pdf-header-footer --virtual-time-budget=15000 \
   --print-to-pdf="$pdf" "file://$html" >"$log" 2>&1; then
   cat "$log" >&2
   exit 1
@@ -53,6 +65,6 @@ for f in DelaGothicOne MPLUS1Code ZenKakuGothicNew; do
   fi
 done
 
-rm -f "$tmp"/cheatsheet-preview-*.png
-pdftoppm -r "${1:-110}" -png "$pdf" "$tmp/cheatsheet-preview"
-echo "Preview: $(ls "$tmp"/cheatsheet-preview-*.png)"
+rm -f "$tmp/$name"-preview-*.png
+pdftoppm -r "$dpi" -png "$pdf" "$tmp/$name-preview"
+echo "Preview: $(ls "$tmp/$name"-preview-*.png)"

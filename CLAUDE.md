@@ -8,6 +8,7 @@
 - `sync.sh` pulls, shows the machine-only lines, then commits and pushes after a confirm.
 - zsh details and the auto-reload rules are in `shared/zsh/CLAUDE.md`.
 - The tmux cheat sheet rules and its style are in `shared/tmux/CLAUDE.md`.
+- The Rex cheat sheet rules are in `shared/rex/CLAUDE.md`.
 - `shared/rex/` holds the Rex config. `agent_fork.lua` forks a Claude Code or Codex conversation. It starts `agent_fork/watch_copies.lua`, a background script that saves the time of each copy, because the config file gets no events. `agent_fork/paste_quote.lua` pastes the quote into the fork. `paste_as_quote.lua` is the quote shortcut. `new_named.lua` asks for a name before it opens a tab or a session. `recent_tabs.lua` lists the tabs of all sessions, last visited first. It starts `recent_tabs/watch_visits.lua`, a background script that saves each tab visit with `recent_tabs/history.lua`. `select_tab.lua` makes the app show a tab after a prompt. `resume_rules.lua` lists the programs that Rex starts again after a restart. The repo is public, so keep project names out of it.
 - `tests/tmux-menu/` holds the tmux menu tests. They write their fixtures to `.tmp/`.
 - `shared/tmux/resurrect-hooks.sh` runs on the resurrect hooks. `save` writes `claude --resume <id>` as the command of each Claude pane, so a restore brings the same session back. `restore` kills the shells that stand where the sidebar panes were and runs `cts on`. `tests/resurrect-hooks/` holds its tests.
@@ -39,7 +40,7 @@ tmux -S "$S" kill-server; rm -f "$S"
 
 - After a change to a tmux key binding or to `tm`, update the cheat sheet and render the PDF. See `shared/tmux/CLAUDE.md`.
 
-- After a change in `shared/rex/`, run `rex config check`, then `rex config reload`. The installed Rex can be older than its online docs, so check a method with `rex api describe <method>`.
+- After a change in `shared/rex/`, run `rex config check`, then `rex config reload`. After a change to a key binding, update the Rex cheat sheet too. The installed Rex can be older than its online docs, so check a method with `rex api describe <method>`.
 - Lint scripts with `bash -n` and `shellcheck`, zsh files with `zsh -n`.
 - After a change to `resurrect-hooks.sh`, run `tests/resurrect-hooks/test-save.sh` and `tests/resurrect-hooks/test-restore.sh`. They follow the tmux test rules below.
 - After a change to the tmux menu, run `tests/tmux-menu/test-trigger.sh` and `tests/tmux-menu/test-menu.sh`. They use a throwaway tmux server under `.tmp/` and never touch the real one. New tmux tests must keep the same rules:
