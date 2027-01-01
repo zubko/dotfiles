@@ -40,6 +40,7 @@ package_for() {
   case "$1" in
     nvim) echo neovim ;;
     rg) echo ripgrep ;;
+    tree-sitter) echo tree-sitter-cli ;;
     *) echo "$1" ;;
   esac
 }
@@ -47,7 +48,7 @@ package_for() {
 install_packages_macos() {
   local cmd pkg
   command -v brew >/dev/null || { echo "error: Homebrew is required: https://brew.sh" >&2; exit 1; }
-  for cmd in zsh tmux git vim nvim rg eza fnm jq shellcheck; do
+  for cmd in zsh tmux git vim nvim rg eza fnm jq shellcheck tree-sitter; do
     command -v "$cmd" >/dev/null && continue
     pkg="$(package_for "$cmd")"
     echo "Installing $pkg..."
@@ -107,6 +108,35 @@ install_fnm_linux() {
     || echo "fnm: install failed, see https://github.com/Schniz/fnm#installation"
 }
 
+# nvim-treesitter builds the Swift parser with it. apt has no package or an old one.
+install_tree_sitter_linux() {
+  local arch url tmp bin="$HOME/.local/bin/tree-sitter"
+  case "$(uname -m)" in
+    x86_64) arch=x64 ;;
+    aarch64|arm64) arch=arm64 ;;
+    *) echo "tree-sitter: no release binary for $(uname -m), install it by hand"; return 0 ;;
+  esac
+  url="https://github.com/tree-sitter/tree-sitter/releases/latest/download/tree-sitter-linux-$arch.gz"
+  tmp="$(mktemp -d "$HOME/.tree-sitter-install.XXXXXX")"
+  echo "Downloading $url..."
+  if ! curl -fsSL -o "$tmp/tree-sitter.gz" "$url" || ! gzip -d "$tmp/tree-sitter.gz"; then
+    rm -rf "$tmp"
+    echo "tree-sitter: download failed, see https://github.com/tree-sitter/tree-sitter/releases"
+    return 0
+  fi
+  chmod 755 "$tmp/tree-sitter"
+  # The release binary can need a newer glibc than this system has.
+  if ! "$tmp/tree-sitter" --version >/dev/null 2>&1; then
+    rm -rf "$tmp"
+    echo "tree-sitter: the release binary does not run here, install it by hand"
+    return 0
+  fi
+  mkdir -p "$HOME/.local/bin"
+  mv "$tmp/tree-sitter" "$bin"
+  rm -rf "$tmp"
+  echo "Installed $("$bin" --version) to $bin"
+}
+
 install_packages_linux() {
   local cmd pkg updated=0
   # gcc: nvim-treesitter builds its parsers with it. rg: telescope live_grep needs it.
@@ -132,6 +162,7 @@ install_packages_linux() {
   fi
   nvim_is_new_enough "$(nvim_version)" || install_nvim_linux
   command -v fnm >/dev/null || install_fnm_linux
+  command -v tree-sitter >/dev/null || install_tree_sitter_linux
 }
 
 # --- 2. login shell ---

@@ -15,13 +15,29 @@ return {
 
   {
   	"nvim-treesitter/nvim-treesitter",
+  	init = function()
+  		require("configs.treesitter_compat").setup()
+  	end,
   	opts = {
   		ensure_installed = {
   			"vim", "lua", "vimdoc",
         "html", "css", "c", "cpp",
-        "typescript"
+        "typescript", "kotlin"
   		},
   	},
+  	config = function(_, opts)
+  		-- tree-sitter CLI 0.27 removed the `--no-bindings` flag that the plugin passes by default.
+  		require("nvim-treesitter.install").ts_generate_args = {
+  			"generate", "--abi", tostring(vim.treesitter.language_version),
+  		}
+
+  		-- The Swift parser is built from its grammar, and that needs both tools.
+  		if vim.fn.executable "tree-sitter" == 1 and vim.fn.executable "node" == 1 then
+  			table.insert(opts.ensure_installed, "swift")
+  		end
+
+  		require("nvim-treesitter.configs").setup(opts)
+  	end,
   },
 
   {

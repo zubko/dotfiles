@@ -23,7 +23,7 @@ On Linux, log out and in once after the run. `chsh` changes the login shell, and
 
 ## What install.sh does in $HOME
 
-- installs missing packages: zsh, tmux, git, vim, neovim, ripgrep, eza, fnm, and gcc on Linux. macOS uses brew. Linux uses apt, except neovim (GitHub release into `~/.local/opt/nvim`, apt is too old) and fnm (its own installer into `~/.local/bin`). It prints a hint when apt has no eza.
+- installs missing packages: zsh, tmux, git, vim, neovim, ripgrep, eza, fnm, tree-sitter-cli, and gcc on Linux. macOS uses brew. Linux uses apt, except neovim (GitHub release into `~/.local/opt/nvim`, apt is too old), fnm (its own installer into `~/.local/bin`) and tree-sitter-cli (GitHub release into `~/.local/bin`). It prints a hint when apt has no eza.
 - sets the login shell to zsh when it is not zsh yet
 - installs oh-my-zsh, three plugins and links the `alex` theme
 - adds a managed block to `~/.zshrc`, `~/.zprofile`, `~/.tmux.conf` and `~/.vimrc`. The block holds one include line that points at the file in this repo.
