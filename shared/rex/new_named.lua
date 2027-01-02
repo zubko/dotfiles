@@ -1,15 +1,7 @@
+local current_dir = require("current_dir")
 local select_tab = require("select_tab")
 
-local terminal = "com.superlogical.terminal"
-local shell = terminal .. ".shell"
-
-local function current_dir(ctx)
-  local result = ctx.block_id and rex.block.call(terminal, "pwd", { block_id = ctx.block_id })
-  if not result or not result.pwd then return nil end
-  return (result.pwd:gsub("^file://[^/]*", ""):gsub("%%(%x%x)", function(hex)
-    return string.char(tonumber(hex, 16))
-  end))
-end
+local shell = "com.superlogical.terminal.shell"
 
 local function ask_name(prompt)
   local answer, reason, detail = rex.ui.input(prompt)
